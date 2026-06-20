@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản Lý Thư Viện</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================================
+     MÀN HÌNH ĐĂNG NHẬP / ĐĂNG KÝ
+     ============================================ -->
+<div class="auth-screen" id="authScreen">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+      </div>
+      <h1 class="auth-title" id="authTitle">Đăng nhập</h1>
+      <p class="auth-sub" id="authSub">Vào thư viện để mượn và quản lý sách</p>
+    </div>
+
+    <div class="auth-error" id="authError"></div>
+
+    <form id="authForm">
+      <div class="field">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primary" id="authSubmitBtn">Đăng nhập</button>
+    </form>
+
+    <div class="auth-switch">
+      <span id="authSwitchText">Chưa có tài khoản?</span>
+      <button class="link-btn" id="authSwitchBtn" type="button">Đăng ký ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================
+     APP CHÍNH (sau khi đăng nhập)
+     ============================================ -->
+<div class="app" id="mainApp" style="display:none;">
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark">Thư Viện</span>
+      <span class="brand-tagline">— mượn sách, đọc chậm rãi —</span>
+    </div>
+    <div class="session-info">
+      <span id="usernameDisplay"></span>
+      <span class="role-chip" id="roleChip">user</span>
+      <button class="link-btn" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="books">Kho sách</button>
+    <button class="tab" data-tab="my-borrows">Lịch sử mượn</button>
+    <button class="tab" data-tab="all-borrows" id="allBorrowsTab" style="display:none;">Tất cả lượt mượn</button>
+  </div>
+
+  <!-- TAB: KHO SÁCH -->
+  <div class="panel active" id="panel-books">
+
+    <!-- Admin: form thêm sách -->
+    <div class="admin-panel" id="addBookPanel" style="display:none;">
+      <p class="admin-panel-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Thêm sách mới
+      </p>
+      <form id="addBookForm">
+        <div class="form-row">
+          <div class="field">
+            <label>Tên sách</label>
+            <input type="text" id="newBookTitle" placeholder="Tên sách" required>
+          </div>
+          <div class="field">
+            <label>Tác giả</label>
+            <input type="text" id="newBookAuthor" placeholder="Tác giả" required>
+          </div>
+          <div class="field">
+            <label>Số lượng</label>
+            <input type="number" id="newBookQty" placeholder="1" min="1" value="1" required>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title">Danh mục sách</h2>
+      <span class="section-count" id="bookCount">0 cuốn</span>
+    </div>
+
+    <div id="bookGrid" class="book-grid"></div>
+    <div id="bookEmpty" class="empty-state" style="display:none;">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <p>Kho sách đang trống.</p>
+    </div>
+  </div>
+
+  <!-- TAB: LỊCH SỬ MƯỢN CỦA TÔI -->
+  <div class="panel" id="panel-my-borrows">
+    <div class="section-head">
+      <h2 class="section-title">Lịch sử mượn của bạn</h2>
+    </div>
+    <table class="history-table" id="myBorrowsTable">
+      <thead>
+        <tr><th>Mã mượn</th><th>Mã sách</th><th>Thời gian</th><th>Trạng thái</th></tr>
+      </thead>
+      <tbody id="myBorrowsBody"></tbody>
+    </table>
+    <div id="myBorrowsEmpty" class="empty-state" style="display:none;">
+      <p>Bạn chưa mượn cuốn sách nào.</p>
+    </div>
+  </div>
+
+  <!-- TAB: TẤT CẢ LƯỢT MƯỢN (ADMIN) -->
+  <div class="panel" id="panel-all-borrows">
+    <div class="section-head">
+      <h2 class="section-title">Tất cả lượt mượn</h2>
+    </div>
+    <table class="history-table" id="allBorrowsTable">
+      <thead>
+        <tr><th>Mã mượn</th><th>Mã người dùng</th><th>Mã sách</th><th>Thời gian</th><th>Trạng thái</th></tr>
+      </thead>
+      <tbody id="allBorrowsBody"></tbody>
+    </table>
+    <div id="allBorrowsEmpty" class="empty-state" style="display:none;">
+      <p>Chưa có lượt mượn nào trong hệ thống.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ============================================
+     THẺ MƯỢN SÁCH (hiện ra khi mượn thành công)
+     ============================================ -->
+<div class="overlay" id="cardOverlay">
+  <div class="library-card">
+    <div class="library-card-top">
+      <span>Thẻ mượn sách</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    </div>
+    <div class="library-card-body">
+      <p class="library-card-book" id="cardBookTitle">—</p>
+      <p class="library-card-author" id="cardBookAuthor">—</p>
+      <div class="library-card-row"><span>Người mượn</span><span id="cardUsername">—</span></div>
+      <div class="library-card-row"><span>Ngày mượn</span><span id="cardDate">—</span></div>
+      <div class="library-card-row"><span>Trạng thái</span><span>Đang mượn</span></div>
+    </div>
+    <div class="library-card-footer">
+      <button class="btn btn-ghost" id="closeCardBtn">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
