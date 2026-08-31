@@ -3,7 +3,7 @@
 // ============================================
 
 // Đổi URL này nếu backend chạy ở port/địa chỉ khác
-const API_BASE = "http://127.0.0.1:8000";
+const API_BASE = "http://localhost:8000";
 
 // State lưu trong bộ nhớ (KHÔNG dùng localStorage trong artifact preview,
 // nhưng khi chạy ở máy thật bạn có thể đổi sang localStorage để giữ

@@ -9,9 +9,10 @@ app = FastAPI(title="Quản lý Thư Viện")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],       # cho phép mọi nguồn gọi vào (chỉ dùng khi dev)
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=["*"],  # Cho phép tất cả các domain/origin truy cập
+    allow_credentials=True,
+    allow_methods=["*"],  # Cho phép mọi phương thức (GET, POST, PUT, DELETE...)
+    allow_headers=["*"],  # Cho phép mọi header
 )
 
 # Tạo tất cả bảng trong DB khi khởi động

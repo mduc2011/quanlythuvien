@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # 1. Cơ sở dữ liệu PostgreSQL
+  postgres_db:
+    image: postgres:15-alpine
+    container_name: thuvien_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+      POSTGRES_DB: thuvien_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  # 2. Backend FastAPI
+  backend:
+    build: ./backend
+    container_name: thuvien_backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:mysecretpassword@postgres_db:5432/thuvien_db
+    depends_on:
+      - postgres_db
+
+  # 3. Frontend Web Server
+  frontend:
+    build: ./frontend
+    container_name: thuvien_frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:

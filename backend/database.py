@@ -5,7 +5,10 @@ import os
 
 load_dotenv()
 
-DATABASE_URL = f"postgresql://postgres:{os.getenv('DB_PASSWORD')}@localhost/thuvien_db"
+DATABASE_URL = os.getenv(
+    "DATABASE_URL",
+    f"postgresql://{os.getenv('DB_USER', 'postgres')}:{os.getenv('DB_PASSWORD', 'mypassword')}@{os.getenv('DB_HOST', 'localhost')}:{os.getenv('DB_PORT', '5432')}/{os.getenv('DB_NAME', 'thuvien_db')}"
+)
 
 engine = create_engine(DATABASE_URL)
 
