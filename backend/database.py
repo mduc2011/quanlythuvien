@@ -1,27 +1,29 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, DeclarativeBase
-from dotenv import load_dotenv
 import os
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 load_dotenv()
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    f"postgresql://{os.getenv('DB_USER', 'postgres')}:{os.getenv('DB_PASSWORD', 'mypassword')}@{os.getenv('DB_HOST', 'localhost')}:{os.getenv('DB_PORT', '5432')}/{os.getenv('DB_NAME', 'thuvien_db')}"
-)
+# Sử dụng DATABASE_URL nếu có, nếu không thì fallback về SQLite chạy file local
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./thuvien.db")
 
-engine = create_engine(DATABASE_URL)
+# Nếu là SQLite thì cần thêm check_same_thread=False
+if DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+else:
+    engine = create_engine(DATABASE_URL)
 
 SessionLocal = sessionmaker(bind=engine)
+
 
 class Base(DeclarativeBase):
     pass
 
-# Dependency dùng trong FastAPI route
-# Mỗi request tạo 1 session riêng, xong thì đóng lại
+
 def get_db():
     db = SessionLocal()
     try:
-        yield db       # trả session cho route dùng
+        yield db
     finally:
-        db.close()     # dù có lỗi hay không, vẫn đóng session
+        db.close()
